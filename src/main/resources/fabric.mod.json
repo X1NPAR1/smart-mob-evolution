@@ -13,6 +13,7 @@
     "issues": "https://github.com/X1NPAR1/smart-mob-evolution/issues"
   },
   "license": "MIT",
+  "icon": "assets/smartmobevolution/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

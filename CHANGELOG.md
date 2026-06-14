@@ -23,6 +23,16 @@ All notable changes to this project are documented here. The format is based on
   base-structure (perimeter classification); `SpatialCache` chunk hostile-density index.
 - Server→client debug overlay (`DebugOverlayPayload`, `DebugOverlayService`, client HUD) and the
   `/sme overlay` toggle.
+- Complete Evolution Index model: shield milestones, pattern-lock bonus, base-archetype gain,
+  in-game-day survival, real-hour passive gain, and inactivity-only player decay.
+- Public API: `EvolutionAPI` facade, immutable `EvolutionState`, and the `EvolutionEvents`
+  `STAGE_CHANGED` Fabric event for external mods.
+- Per-mob state machine (`MobState`) stored via a transient Fabric data attachment
+  (`SMEAttachments`, `MobDataAttachment`).
+- `EvolvedPathfinder`: additive path augmentation with transparent fallback to vanilla pursuit.
+- Profiling and diagnostics: `GCPressureMonitor`, `ProfilerIntegration` (section timings),
+  `EvolutionDumper` (`/sme dump`), surfaced through `/sme perf`.
+- Mod icon and expanded documentation (architecture, adaptation fairness ratings).
 - Difficulty-aware hard caps (Peaceful disables the system entirely) and per-day EI decay.
 - Versioned NBT persistence with V1→V2 schema migration.
 - Tick-budget guard with automatic emergency throttle and recovery.

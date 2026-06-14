@@ -73,11 +73,29 @@ emergency-throttle guard. All analysis runs off the main thread; the server tick
 | Command | Description |
 |---------|-------------|
 | `/sme status` | World Evolution Index and stage |
-| `/sme perf` | Tick cost, throttle state, dropped events |
+| `/sme perf` | Tick cost, throttle, dropped events, GC pressure, section timings |
+| `/sme dump` | Write a full JSON state snapshot to `sme-dumps/` |
 | `/sme overlay` | Toggle the debug overlay for yourself (needs client component) |
 | `/sme player <name>` | A player's evolution profile (incl. group/isolation) |
 | `/sme player <name> reset` | Reset one player's data |
 | `/sme global reset` | Reset world evolution state |
+
+## For developers (API)
+
+Other mods can read evolution state and react to stage changes via a stable facade:
+
+```java
+import com.smartmobevolution.api.EvolutionAPI;
+import com.smartmobevolution.api.EvolutionEvents;
+
+float ei = EvolutionAPI.getPlayerEvolutionIndex(player.getUuid());
+var snapshot = EvolutionAPI.getSnapshot(player.getUuid()); // null when no world loaded
+
+EvolutionEvents.STAGE_CHANGED.register((id, from, to) -> {
+    // Fired on the analytics thread — marshal to the server thread before touching the world.
+    server.execute(() -> { /* ... */ });
+});
+```
 
 ## Building from source
 
