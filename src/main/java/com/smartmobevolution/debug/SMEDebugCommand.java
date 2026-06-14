@@ -30,6 +30,7 @@ public final class SMEDebugCommand {
                 .requires(source -> source.hasPermissionLevel(2))
                 .then(literal("status").executes(SMEDebugCommand::status))
                 .then(literal("perf").executes(SMEDebugCommand::perf))
+                .then(literal("dump").executes(SMEDebugCommand::dump))
                 .then(literal("overlay").executes(SMEDebugCommand::toggleOverlay))
                 .then(literal("global")
                         .then(literal("reset").executes(SMEDebugCommand::resetGlobal)))
@@ -64,10 +65,33 @@ public final class SMEDebugCommand {
             return 0;
         }
         source.sendFeedback(() -> Text.literal(String.format(
-                "[SME] Tick cost avg: %.3f ms | Emergency throttle: %s | Events dropped: %d",
+                "[SME] Tick avg: %.3f ms | Throttle: %s | Dropped: %d | GC: %d/%dms | Heap: %d MB",
                 services.tickBudgetManager().averageMs(),
                 services.tickBudgetManager().isEmergencyThrottle(),
-                services.observerService().droppedCount())), false);
+                services.observerService().droppedCount(),
+                services.gcPressureMonitor().recentGcCount(),
+                services.gcPressureMonitor().recentGcTimeMs(),
+                services.gcPressureMonitor().heapUsedMb())), false);
+        source.sendFeedback(() -> Text.literal("[SME] Sections: " + services.profiler().report()), false);
+        return 1;
+    }
+
+    private static int dump(CommandContext<ServerCommandSource> ctx) {
+        ServerCommandSource source = ctx.getSource();
+        SMEServices services = SMEServices.get();
+        if (services == null) {
+            source.sendError(Text.literal("SME engine is not running."));
+            return 0;
+        }
+        java.nio.file.Path dir = net.fabricmc.loader.api.FabricLoader.getInstance()
+                .getGameDir().resolve("sme-dumps");
+        java.nio.file.Path file = com.smartmobevolution.debug.EvolutionDumper.dump(
+                services.evolutionService(), dir);
+        if (file == null) {
+            source.sendError(Text.literal("[SME] Dump failed; see server log."));
+            return 0;
+        }
+        source.sendFeedback(() -> Text.literal("[SME] Dumped evolution state to " + file), true);
         return 1;
     }
 

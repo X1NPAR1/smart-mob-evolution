@@ -5,6 +5,7 @@ import com.smartmobevolution.analytics.AnalyticsService;
 import com.smartmobevolution.analytics.ThreatAssessor;
 import com.smartmobevolution.config.ConfigManager;
 import com.smartmobevolution.debug.DebugOverlayService;
+import com.smartmobevolution.debug.ProfilerIntegration;
 import com.smartmobevolution.evolution.EvolutionService;
 import com.smartmobevolution.evolution.GoalWeightProvider;
 import com.smartmobevolution.observer.BaseStructureObserver;
@@ -13,6 +14,7 @@ import com.smartmobevolution.observer.InventoryObserver;
 import com.smartmobevolution.observer.MovementObserver;
 import com.smartmobevolution.observer.ObserverService;
 import com.smartmobevolution.performance.AsyncAnalyticsWorker;
+import com.smartmobevolution.performance.GCPressureMonitor;
 import com.smartmobevolution.performance.SpatialCache;
 import com.smartmobevolution.performance.TickBudgetManager;
 import net.minecraft.server.MinecraftServer;
@@ -50,6 +52,8 @@ public final class SMEServices {
     private final InventoryObserver inventoryObserver;
     private final BaseStructureObserver baseStructureObserver;
     private final DebugOverlayService debugOverlayService;
+    private final GCPressureMonitor gcPressureMonitor;
+    private final ProfilerIntegration profiler;
 
     private volatile Thread analyticsThread;
     private volatile MinecraftServer server;
@@ -93,6 +97,10 @@ public final class SMEServices {
 
         // 9. Opt-in debug overlay broadcaster.
         this.debugOverlayService = new DebugOverlayService();
+
+        // 10. Profiling / GC-pressure instrumentation.
+        this.gcPressureMonitor = new GCPressureMonitor();
+        this.profiler = new ProfilerIntegration();
     }
 
     public static void start(MinecraftServer server, Path configDir) {
@@ -192,6 +200,14 @@ public final class SMEServices {
 
     public DebugOverlayService debugOverlayService() {
         return debugOverlayService;
+    }
+
+    public GCPressureMonitor gcPressureMonitor() {
+        return gcPressureMonitor;
+    }
+
+    public ProfilerIntegration profiler() {
+        return profiler;
     }
 
     public MinecraftServer server() {

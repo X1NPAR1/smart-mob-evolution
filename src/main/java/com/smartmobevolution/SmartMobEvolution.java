@@ -91,15 +91,22 @@ public final class SmartMobEvolution implements ModInitializer {
             long time = server.getOverworld().getTime();
 
             // Sampled observers and spatial index (each self-gates on its own cadence).
-            services.movementObserver().tick(server, time);
-            services.inventoryObserver().tick(server, time);
-            services.baseStructureObserver().tick(server, time);
-            services.coopObserver().tick(server, time);
-            services.spatialCache().tick(server, time);
+            services.profiler().measure("observers", () -> {
+                services.movementObserver().tick(server, time);
+                services.inventoryObserver().tick(server, time);
+                services.baseStructureObserver().tick(server, time);
+                services.coopObserver().tick(server, time);
+                services.spatialCache().tick(server, time);
+            });
 
             // Evaluate mob coordination groups on a staggered cadence (every 5 ticks).
             if (time % 5L == 0) {
-                services.coordinationService().tick(time);
+                services.profiler().measure("coordination", () -> services.coordinationService().tick(time));
+            }
+
+            // Sample GC pressure every 10 seconds.
+            if (time % 200L == 0) {
+                services.gcPressureMonitor().sample();
             }
 
             // Broadcast the debug overlay to opted-in players (self-gates to 1 Hz).
