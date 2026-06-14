@@ -81,6 +81,8 @@ public final class EvolutionService {
         }
 
         PlayerEvolutionData player = getOrCreatePlayer(playerId);
+        EvolutionStage stageBefore = EvolutionStage.fromIndex(
+                EvolutionIndexCalculator.resolveTargetingIndex(globalData, player));
 
         // Pattern-lock bonus: each newly established pattern is worth +2.0 personal EI.
         int locksBefore = player.patternLocks().size();
@@ -99,6 +101,14 @@ public final class EvolutionService {
         Map<GoalType, Float> raw = WeightedScorer.score(player, targetingIndex);
         Map<GoalType, Float> safe = fairnessValidator.sanitize(raw);
         weightProvider.setWeights(playerId, safe);
+
+        // Notify external listeners on a genuine stage transition.
+        EvolutionStage stageAfter = EvolutionStage.fromIndex(targetingIndex);
+        if (stageAfter != stageBefore) {
+            LOGGER.debug("Player {} stage {} -> {} (EI {})", playerId, stageBefore, stageAfter, targetingIndex);
+            com.smartmobevolution.api.EvolutionEvents.STAGE_CHANGED.invoker()
+                    .onStageChanged(playerId, stageBefore, stageAfter);
+        }
     }
 
     /** Accumulates personal EI for a combat encounter and bumps the global counter. */
