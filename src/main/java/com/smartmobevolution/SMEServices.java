@@ -4,6 +4,7 @@ import com.smartmobevolution.ai.coordination.MobCoordinationService;
 import com.smartmobevolution.analytics.AnalyticsService;
 import com.smartmobevolution.analytics.ThreatAssessor;
 import com.smartmobevolution.config.ConfigManager;
+import com.smartmobevolution.debug.DebugOverlayService;
 import com.smartmobevolution.evolution.EvolutionService;
 import com.smartmobevolution.evolution.GoalWeightProvider;
 import com.smartmobevolution.observer.BaseStructureObserver;
@@ -48,6 +49,7 @@ public final class SMEServices {
     private final MovementObserver movementObserver;
     private final InventoryObserver inventoryObserver;
     private final BaseStructureObserver baseStructureObserver;
+    private final DebugOverlayService debugOverlayService;
 
     private volatile Thread analyticsThread;
     private volatile MinecraftServer server;
@@ -88,6 +90,9 @@ public final class SMEServices {
         this.movementObserver = new MovementObserver(observerService);
         this.inventoryObserver = new InventoryObserver(observerService);
         this.baseStructureObserver = new BaseStructureObserver(observerService);
+
+        // 9. Opt-in debug overlay broadcaster.
+        this.debugOverlayService = new DebugOverlayService();
     }
 
     public static void start(MinecraftServer server, Path configDir) {
@@ -183,6 +188,10 @@ public final class SMEServices {
 
     public BaseStructureObserver baseStructureObserver() {
         return baseStructureObserver;
+    }
+
+    public DebugOverlayService debugOverlayService() {
+        return debugOverlayService;
     }
 
     public MinecraftServer server() {

@@ -15,6 +15,7 @@ public final class SmartMobEvolutionClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        DebugOverlayHud.register();
         LOGGER.info("Smart Mob Evolution client component ready (debug overlay available on request).");
     }
 }

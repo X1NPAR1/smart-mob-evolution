@@ -29,6 +29,7 @@ public final class SmartMobEvolution implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        com.smartmobevolution.network.SMEPackets.registerPayloads();
         registerLifecycle();
         registerObservers();
         registerGoalInjection();
@@ -96,6 +97,9 @@ public final class SmartMobEvolution implements ModInitializer {
             if (time % 5L == 0) {
                 services.coordinationService().tick(time);
             }
+
+            // Broadcast the debug overlay to opted-in players (self-gates to 1 Hz).
+            services.debugOverlayService().broadcast(server, services, time);
 
             // Apply decay once per in-game day boundary (cheap modulo check).
             if (time % TICKS_PER_DAY == 0 && time > 0) {

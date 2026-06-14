@@ -30,6 +30,7 @@ public final class SMEDebugCommand {
                 .requires(source -> source.hasPermissionLevel(2))
                 .then(literal("status").executes(SMEDebugCommand::status))
                 .then(literal("perf").executes(SMEDebugCommand::perf))
+                .then(literal("overlay").executes(SMEDebugCommand::toggleOverlay))
                 .then(literal("global")
                         .then(literal("reset").executes(SMEDebugCommand::resetGlobal)))
                 .then(literal("player")
@@ -67,6 +68,20 @@ public final class SMEDebugCommand {
                 services.tickBudgetManager().averageMs(),
                 services.tickBudgetManager().isEmergencyThrottle(),
                 services.observerService().droppedCount())), false);
+        return 1;
+    }
+
+    private static int toggleOverlay(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+        ServerCommandSource source = ctx.getSource();
+        SMEServices services = SMEServices.get();
+        if (services == null) {
+            source.sendError(Text.literal("SME engine is not running."));
+            return 0;
+        }
+        ServerPlayerEntity player = source.getPlayerOrThrow();
+        boolean enabled = services.debugOverlayService().toggle(player.getUuid());
+        source.sendFeedback(() -> Text.literal("[SME] Debug overlay " + (enabled ? "enabled" : "disabled")
+                + " (requires the client component to display)."), false);
         return 1;
     }
 
