@@ -1,9 +1,11 @@
 package com.smartmobevolution.analytics;
 
+import com.smartmobevolution.data.model.BaseProfile;
 import com.smartmobevolution.data.model.CombatProfile;
 import com.smartmobevolution.data.model.PlayerEvolutionData;
 import com.smartmobevolution.evolution.EvolutionService;
 import com.smartmobevolution.observer.ObservedEvent;
+import com.smartmobevolution.util.ArmorTier;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -45,6 +47,9 @@ public final class AnalyticsService {
                 evolutionService.onCombatEncounter(event.playerId());
             }
             case SLEEP -> player.baseProfile().setDormantBedPresence(true);
+            case EQUIPMENT -> combat.setArmorTier(ArmorTier.values()[clampOrdinal(event.value(), ArmorTier.values().length)]);
+            case BASE -> player.baseProfile().setPerimeterStyle(
+                    BaseProfile.PerimeterStyle.values()[clampOrdinal(event.value(), BaseProfile.PerimeterStyle.values().length)]);
         }
 
         dirtyPlayers.add(event.playerId());
@@ -68,5 +73,11 @@ public final class AnalyticsService {
 
     public int pendingDirtyCount() {
         return dirtyPlayers.size();
+    }
+
+    private static int clampOrdinal(float value, int length) {
+        int ordinal = Math.round(value);
+        if (ordinal < 0) return 0;
+        return Math.min(ordinal, length - 1);
     }
 }

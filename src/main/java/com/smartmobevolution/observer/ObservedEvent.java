@@ -23,7 +23,11 @@ public record ObservedEvent(Type type, UUID playerId, WeaponCategory weapon, boo
         SHIELD_BLOCK,
         RETREAT,
         COMBAT_KILL,
-        SLEEP
+        SLEEP,
+        /** Equipment snapshot: {@code weapon} = held weapon, {@code value} = {@link com.smartmobevolution.util.ArmorTier} ordinal. */
+        EQUIPMENT,
+        /** Base detection: {@code value} = {@link com.smartmobevolution.data.model.BaseProfile.PerimeterStyle} ordinal. */
+        BASE
     }
 
     public static ObservedEvent playerHit(UUID player, WeaponCategory weapon, boolean critical) {
@@ -44,5 +48,13 @@ public record ObservedEvent(Type type, UUID playerId, WeaponCategory weapon, boo
 
     public static ObservedEvent sleep(UUID player) {
         return new ObservedEvent(Type.SLEEP, player, WeaponCategory.OTHER, true, 0.0f);
+    }
+
+    public static ObservedEvent equipment(UUID player, WeaponCategory heldWeapon, int armorTierOrdinal) {
+        return new ObservedEvent(Type.EQUIPMENT, player, heldWeapon, false, armorTierOrdinal);
+    }
+
+    public static ObservedEvent base(UUID player, int perimeterStyleOrdinal) {
+        return new ObservedEvent(Type.BASE, player, WeaponCategory.OTHER, false, perimeterStyleOrdinal);
     }
 }

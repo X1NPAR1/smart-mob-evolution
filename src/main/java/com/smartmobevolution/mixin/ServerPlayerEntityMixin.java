@@ -27,6 +27,8 @@ public abstract class ServerPlayerEntityMixin {
         // Only count hits from living attackers (i.e. mob combat), not fall/lava/etc.
         if (source.getAttacker() != null) {
             services.observerService().submit(ObservedEvent.shieldBlock(self.getUuid(), self.isBlocking()));
+            // Feed fair pressure distribution: this player just absorbed mob attention.
+            services.coopObserver().recordPressure(self.getUuid());
         }
     }
 }

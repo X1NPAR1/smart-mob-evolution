@@ -85,13 +85,15 @@ public final class SMEDebugCommand {
             return 1;
         }
         source.sendFeedback(() -> Text.literal(String.format(
-                "[SME] %s — Personal EI: %.1f | Stage: %s | Shield rate: %.2f | Ranged share: %.2f | Patterns: %d",
+                "[SME] %s — Personal EI: %.1f | Stage: %s | Shield rate: %.2f | Ranged share: %.2f | Patterns: %d | Group: %d%s",
                 target.getName().getString(),
                 data.evolutionIndex(),
                 evo.stageFor(target.getUuid()).displayName(),
                 data.combatProfile().shieldUsageRate(),
                 data.combatProfile().rangedShare(),
-                data.patternLocks().size())), false);
+                data.patternLocks().size(),
+                services.coopObserver().groupSize(target.getUuid()),
+                services.coopObserver().isIsolated(target.getUuid()) ? " (isolated)" : "")), false);
         return 1;
     }
 

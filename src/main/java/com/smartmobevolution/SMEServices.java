@@ -2,11 +2,17 @@ package com.smartmobevolution;
 
 import com.smartmobevolution.ai.coordination.MobCoordinationService;
 import com.smartmobevolution.analytics.AnalyticsService;
+import com.smartmobevolution.analytics.ThreatAssessor;
 import com.smartmobevolution.config.ConfigManager;
 import com.smartmobevolution.evolution.EvolutionService;
 import com.smartmobevolution.evolution.GoalWeightProvider;
+import com.smartmobevolution.observer.BaseStructureObserver;
+import com.smartmobevolution.observer.CoopObserver;
+import com.smartmobevolution.observer.InventoryObserver;
+import com.smartmobevolution.observer.MovementObserver;
 import com.smartmobevolution.observer.ObserverService;
 import com.smartmobevolution.performance.AsyncAnalyticsWorker;
+import com.smartmobevolution.performance.SpatialCache;
 import com.smartmobevolution.performance.TickBudgetManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
@@ -36,6 +42,12 @@ public final class SMEServices {
     private final AsyncAnalyticsWorker analyticsWorker;
     private final TickBudgetManager tickBudgetManager;
     private final MobCoordinationService coordinationService;
+    private final SpatialCache spatialCache;
+    private final CoopObserver coopObserver;
+    private final ThreatAssessor threatAssessor;
+    private final MovementObserver movementObserver;
+    private final InventoryObserver inventoryObserver;
+    private final BaseStructureObserver baseStructureObserver;
 
     private volatile Thread analyticsThread;
     private volatile MinecraftServer server;
@@ -68,6 +80,14 @@ public final class SMEServices {
         this.coordinationService = new MobCoordinationService(
                 configManager.get().performance.maxGroupSize,
                 configManager.get().performance.maxCoordinationGroups);
+
+        // 8. Spatial index, co-op tracking, threat assessment and sampled observers.
+        this.spatialCache = new SpatialCache();
+        this.coopObserver = new CoopObserver();
+        this.threatAssessor = new ThreatAssessor(evolutionService, coopObserver);
+        this.movementObserver = new MovementObserver(observerService);
+        this.inventoryObserver = new InventoryObserver(observerService);
+        this.baseStructureObserver = new BaseStructureObserver(observerService);
     }
 
     public static void start(MinecraftServer server, Path configDir) {
@@ -139,6 +159,30 @@ public final class SMEServices {
 
     public MobCoordinationService coordinationService() {
         return coordinationService;
+    }
+
+    public SpatialCache spatialCache() {
+        return spatialCache;
+    }
+
+    public CoopObserver coopObserver() {
+        return coopObserver;
+    }
+
+    public ThreatAssessor threatAssessor() {
+        return threatAssessor;
+    }
+
+    public MovementObserver movementObserver() {
+        return movementObserver;
+    }
+
+    public InventoryObserver inventoryObserver() {
+        return inventoryObserver;
+    }
+
+    public BaseStructureObserver baseStructureObserver() {
+        return baseStructureObserver;
     }
 
     public MinecraftServer server() {
