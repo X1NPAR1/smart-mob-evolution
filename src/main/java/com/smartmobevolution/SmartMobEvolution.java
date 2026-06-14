@@ -26,6 +26,9 @@ public final class SmartMobEvolution implements ModInitializer {
 
     /** In-game ticks per Minecraft day, used to schedule decay. */
     private static final long TICKS_PER_DAY = 24_000L;
+    private static final long REAL_HOUR_MILLIS = 3_600_000L;
+
+    private long lastRealHourMillis = System.currentTimeMillis();
 
     @Override
     public void onInitialize() {
@@ -101,9 +104,16 @@ public final class SmartMobEvolution implements ModInitializer {
             // Broadcast the debug overlay to opted-in players (self-gates to 1 Hz).
             services.debugOverlayService().broadcast(server, services, time);
 
-            // Apply decay once per in-game day boundary (cheap modulo check).
+            // Per in-game day boundary: survival EI + decay (inactivity decay for offline players).
             if (time % TICKS_PER_DAY == 0 && time > 0) {
-                services.evolutionService().applyDailyDecay(1.0);
+                services.evolutionService().onInGameDay(onlinePlayerIds(server));
+            }
+
+            // Per real-world hour the server has been up: small passive global EI gain.
+            long now = System.currentTimeMillis();
+            if (now - lastRealHourMillis >= REAL_HOUR_MILLIS) {
+                lastRealHourMillis = now;
+                services.evolutionService().onRealHour();
             }
             services.tickBudgetManager().onTickEnd();
         });
@@ -112,5 +122,13 @@ public final class SmartMobEvolution implements ModInitializer {
     private void registerCommands() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 SMEDebugCommand.register(dispatcher));
+    }
+
+    private static java.util.Set<java.util.UUID> onlinePlayerIds(net.minecraft.server.MinecraftServer server) {
+        java.util.Set<java.util.UUID> ids = new java.util.HashSet<>();
+        for (net.minecraft.server.network.ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            ids.add(player.getUuid());
+        }
+        return ids;
     }
 }

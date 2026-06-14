@@ -81,7 +81,15 @@ public final class EvolutionService {
         }
 
         PlayerEvolutionData player = getOrCreatePlayer(playerId);
+
+        // Pattern-lock bonus: each newly established pattern is worth +2.0 personal EI.
+        int locksBefore = player.patternLocks().size();
         patternDetector.evaluate(player);
+        int newLocks = player.patternLocks().size() - locksBefore;
+        if (newLocks > 0) {
+            player.setEvolutionIndex(EvolutionIndexCalculator.accumulate(
+                    player.evolutionIndex(), 2.0f * newLocks, config.evolution.playerEvolutionRate, caps.maxPlayerEi()));
+        }
 
         // Clamp both indices to the active difficulty caps.
         player.setEvolutionIndex(Math.min(player.evolutionIndex(), caps.maxPlayerEi()));
@@ -106,11 +114,63 @@ public final class EvolutionService {
                 globalData.globalEvolutionIndex(), 0.05f, config.evolution.globalEvolutionRate, caps.maxGlobalEi()));
     }
 
-    /** Applies per-day decay to global and per-player indices. */
-    public void applyDailyDecay(double days) {
+    /** Shield blocks observed since the last EI award, per player (every 10 → +0.5 EI). */
+    private final ConcurrentHashMap<UUID, Integer> shieldCounters = new ConcurrentHashMap<>();
+
+    /** Awards shield-usage EI: +0.5 personal EI for every 10 blocks detected. */
+    public void onShieldBlock(UUID playerId, boolean blocked) {
+        if (!blocked) {
+            return;
+        }
+        int count = shieldCounters.merge(playerId, 1, Integer::sum);
+        if (count >= 10) {
+            shieldCounters.put(playerId, 0);
+            DifficultyCaps caps = capsSupplier.get();
+            PlayerEvolutionData player = getOrCreatePlayer(playerId);
+            player.setEvolutionIndex(EvolutionIndexCalculator.accumulate(
+                    player.evolutionIndex(), 0.5f, config.evolution.playerEvolutionRate, caps.maxPlayerEi()));
+        }
+    }
+
+    /** Records a detected base perimeter archetype; each new one is worth +1.0 global EI. */
+    public void onBaseArchetype(String archetype) {
+        if (archetype == null || "NONE".equals(archetype)) {
+            return;
+        }
+        if (globalData.baseArchetypesDetected().add(archetype)) {
+            DifficultyCaps caps = capsSupplier.get();
+            globalData.setGlobalEvolutionIndex(EvolutionIndexCalculator.accumulate(
+                    globalData.globalEvolutionIndex(), 1.0f, config.evolution.globalEvolutionRate, caps.maxGlobalEi()));
+        }
+    }
+
+    /** Called at each in-game day boundary: +0.1 global EI for survival, then decay. */
+    public void onInGameDay(java.util.Set<UUID> onlinePlayers) {
+        DifficultyCaps caps = capsSupplier.get();
+        globalData.setActiveDays(globalData.activeDays() + 1);
+        globalData.setGlobalEvolutionIndex(EvolutionIndexCalculator.accumulate(
+                globalData.globalEvolutionIndex(), 0.1f, config.evolution.globalEvolutionRate, caps.maxGlobalEi()));
+        applyDailyDecay(1.0, onlinePlayers);
+    }
+
+    /** Called once per real-world hour the server has been running: +0.01 global EI. */
+    public void onRealHour() {
+        DifficultyCaps caps = capsSupplier.get();
+        globalData.setGlobalEvolutionIndex(EvolutionIndexCalculator.accumulate(
+                globalData.globalEvolutionIndex(), 0.01f, config.evolution.globalEvolutionRate, caps.maxGlobalEi()));
+    }
+
+    /**
+     * Applies per-day decay. The global index always decays slowly; a player's index decays only
+     * while that player is offline (inactivity decay), so active players are not penalised.
+     */
+    public void applyDailyDecay(double days, java.util.Set<UUID> onlinePlayers) {
         globalData.setGlobalEvolutionIndex(EvolutionIndexCalculator.applyDecay(
                 globalData.globalEvolutionIndex(), config.evolution.globalDecayRate, days));
         for (PlayerEvolutionData player : players.values()) {
+            if (onlinePlayers.contains(player.playerId())) {
+                continue;
+            }
             player.setEvolutionIndex(EvolutionIndexCalculator.applyDecay(
                     player.evolutionIndex(), config.evolution.playerDecayRate, days));
         }

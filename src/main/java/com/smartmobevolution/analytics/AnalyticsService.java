@@ -35,7 +35,10 @@ public final class AnalyticsService {
 
         switch (event.type()) {
             case PLAYER_HIT -> combat.recordPlayerHit(event.weapon(), event.flag());
-            case SHIELD_BLOCK -> combat.recordShieldBlock(event.flag());
+            case SHIELD_BLOCK -> {
+                combat.recordShieldBlock(event.flag());
+                evolutionService.onShieldBlock(event.playerId(), event.flag());
+            }
             case RETREAT -> {
                 combat.recordRetreat(event.flag());
                 if (event.value() > 0.0f) {
@@ -48,8 +51,12 @@ public final class AnalyticsService {
             }
             case SLEEP -> player.baseProfile().setDormantBedPresence(true);
             case EQUIPMENT -> combat.setArmorTier(ArmorTier.values()[clampOrdinal(event.value(), ArmorTier.values().length)]);
-            case BASE -> player.baseProfile().setPerimeterStyle(
-                    BaseProfile.PerimeterStyle.values()[clampOrdinal(event.value(), BaseProfile.PerimeterStyle.values().length)]);
+            case BASE -> {
+                BaseProfile.PerimeterStyle style =
+                        BaseProfile.PerimeterStyle.values()[clampOrdinal(event.value(), BaseProfile.PerimeterStyle.values().length)];
+                player.baseProfile().setPerimeterStyle(style);
+                evolutionService.onBaseArchetype(style.name());
+            }
         }
 
         dirtyPlayers.add(event.playerId());

@@ -35,6 +35,9 @@ dependencies {
     // Unit testing — pure JVM, no Minecraft bootstrap required for the tested classes.
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // SLF4J API for the (Minecraft-free) service classes that hold a logger.
+    testImplementation 'org.slf4j:slf4j-api:2.0.9'
+    testRuntimeOnly 'org.slf4j:slf4j-nop:2.0.9'
 }
 
 test {
