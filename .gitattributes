@@ -1,0 +1,9 @@
+# Normalise line endings: text files use LF in the repository.
+* text=auto eol=lf
+
+# Scripts that must keep their platform endings.
+*.bat text eol=crlf
+
+# Binary files Git must not touch.
+*.jar binary
+*.png binary

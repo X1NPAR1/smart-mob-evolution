@@ -1,5 +1,6 @@
 package com.smartmobevolution.ai;
 
+import com.smartmobevolution.ai.goals.CoordinatedAttackGoal;
 import com.smartmobevolution.ai.goals.EvolvingMeleeGoal;
 import com.smartmobevolution.ai.goals.FlankTargetGoal;
 import com.smartmobevolution.ai.goals.SeekCoverGoal;
@@ -25,6 +26,7 @@ public final class SMEGoalInjector {
     private static final int COVER_PRIORITY = 4;
     private static final int SIEGE_PRIORITY = 5;
     private static final int SLEEP_PRIORITY = 5;
+    private static final int COORDINATED_PRIORITY = 3;
     private static final int MELEE_PRIORITY = 6;
 
     private SMEGoalInjector() {
@@ -44,7 +46,7 @@ public final class SMEGoalInjector {
         goalSelector.add(COVER_PRIORITY, new SeekCoverGoal(mob));
         goalSelector.add(SIEGE_PRIORITY, new WallTargetingGoal(mob));
         goalSelector.add(SLEEP_PRIORITY, new SleepDisruptionGoal(mob));
+        goalSelector.add(COORDINATED_PRIORITY, new CoordinatedAttackGoal(mob));
         goalSelector.add(MELEE_PRIORITY, new EvolvingMeleeGoal(mob));
-        // CoordinatedAttackGoal is injected once the coordination subsystem is initialised.
     }
 }

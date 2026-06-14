@@ -1,5 +1,6 @@
 package com.smartmobevolution;
 
+import com.smartmobevolution.ai.coordination.MobCoordinationService;
 import com.smartmobevolution.analytics.AnalyticsService;
 import com.smartmobevolution.config.ConfigManager;
 import com.smartmobevolution.evolution.EvolutionService;
@@ -34,6 +35,7 @@ public final class SMEServices {
     private final AnalyticsService analyticsService;
     private final AsyncAnalyticsWorker analyticsWorker;
     private final TickBudgetManager tickBudgetManager;
+    private final MobCoordinationService coordinationService;
 
     private volatile Thread analyticsThread;
     private volatile MinecraftServer server;
@@ -61,6 +63,11 @@ public final class SMEServices {
         this.tickBudgetManager = new TickBudgetManager(
                 configManager.get().performance.tickBudgetHardCeilingMs,
                 configManager.get().performance.tickBudgetSoftTargetMs);
+
+        // 7. Server-thread mob coordination.
+        this.coordinationService = new MobCoordinationService(
+                configManager.get().performance.maxGroupSize,
+                configManager.get().performance.maxCoordinationGroups);
     }
 
     public static void start(MinecraftServer server, Path configDir) {
@@ -128,6 +135,10 @@ public final class SMEServices {
 
     public TickBudgetManager tickBudgetManager() {
         return tickBudgetManager;
+    }
+
+    public MobCoordinationService coordinationService() {
+        return coordinationService;
     }
 
     public MinecraftServer server() {

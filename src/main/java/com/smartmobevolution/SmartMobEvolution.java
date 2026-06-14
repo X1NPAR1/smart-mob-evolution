@@ -109,8 +109,14 @@ public final class SmartMobEvolution implements ModInitializer {
             if (services == null) {
                 return;
             }
-            // Apply decay once per in-game day boundary (cheap modulo check).
             long time = server.getOverworld().getTime();
+
+            // Evaluate mob coordination groups on a staggered cadence (every 5 ticks).
+            if (time % 5L == 0) {
+                services.coordinationService().tick(time);
+            }
+
+            // Apply decay once per in-game day boundary (cheap modulo check).
             if (time % TICKS_PER_DAY == 0 && time > 0) {
                 services.evolutionService().applyDailyDecay(1.0);
             }
