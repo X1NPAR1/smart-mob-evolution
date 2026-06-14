@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "smartmobevolution",
+  "version": "${version}",
+  "name": "Smart Mob Evolution",
+  "description": "Vanilla hostile mobs evolve by learning player behavior — no stat inflation, pure emergent intelligence.",
+  "authors": [
+    "X1NPAR1"
+  ],
+  "contact": {
+    "homepage": "https://github.com/X1NPAR1/smart-mob-evolution",
+    "sources": "https://github.com/X1NPAR1/smart-mob-evolution",
+    "issues": "https://github.com/X1NPAR1/smart-mob-evolution/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.smartmobevolution.SmartMobEvolution"
+    ],
+    "server": [
+      "com.smartmobevolution.SmartMobEvolutionServer"
+    ],
+    "client": [
+      "com.smartmobevolution.client.SmartMobEvolutionClient"
+    ]
+  },
+  "mixins": [
+    "smartmobevolution.mixins.json",
+    {
+      "config": "smartmobevolution.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

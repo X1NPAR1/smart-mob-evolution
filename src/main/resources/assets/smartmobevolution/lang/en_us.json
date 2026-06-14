@@ -1,0 +1,6 @@
+{
+  "sme.command.status.header": "Smart Mob Evolution — World Status",
+  "sme.command.reset.player": "Reset evolution data for player %s.",
+  "sme.command.reset.global": "Reset global evolution state.",
+  "sme.command.overlay.toggled": "Debug overlay %s."
+}

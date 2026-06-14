@@ -1,0 +1,30 @@
+# Gradle / Loom
+.gradle/
+build/
+out/
+classes/
+run/
+remappedSrc/
+*.classpath
+*.project
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.factorypath
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Java
+*.class
+hs_err_pid*
