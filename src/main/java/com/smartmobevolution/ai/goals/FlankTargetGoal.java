@@ -1,5 +1,6 @@
 package com.smartmobevolution.ai.goals;
 
+import com.smartmobevolution.ai.pathfinding.EvolvedPathfinder;
 import com.smartmobevolution.ai.pathfinding.FlankPositionCalculator;
 import com.smartmobevolution.util.GoalType;
 import net.minecraft.entity.LivingEntity;
@@ -74,6 +75,7 @@ public final class FlankTargetGoal extends SMEGoal {
         Vec3d flank = FlankPositionCalculator.flankPosition(mob, target, FLANK_RADIUS, side);
         // Speed scales modestly with weight but never above vanilla pursuit speed.
         double speed = 1.0 + 0.1 * currentWeight;
-        mob.getNavigation().startMovingTo(flank.x, flank.y, flank.z, speed);
+        // Path to the flank if reachable; otherwise fall back to plain pursuit (vanilla behaviour).
+        EvolvedPathfinder.navigateWithFallback(mob, flank, target.getPos(), speed);
     }
 }

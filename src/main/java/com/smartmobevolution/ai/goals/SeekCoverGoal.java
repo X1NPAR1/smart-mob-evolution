@@ -1,6 +1,7 @@
 package com.smartmobevolution.ai.goals;
 
 import com.smartmobevolution.ai.pathfinding.CoverPositionCalculator;
+import com.smartmobevolution.ai.pathfinding.EvolvedPathfinder;
 import com.smartmobevolution.util.GoalType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -70,7 +71,8 @@ public final class SeekCoverGoal extends SMEGoal {
             coverTarget = CoverPositionCalculator.findCover(mob, target);
         }
         if (coverTarget != null) {
-            mob.getNavigation().startMovingTo(coverTarget.x, coverTarget.y, coverTarget.z, 1.1);
+            // Move to cover if pathable; otherwise hold position rather than charging into fire.
+            EvolvedPathfinder.navigate(mob, coverTarget, 1.1);
         }
     }
 }
