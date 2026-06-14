@@ -8,6 +8,7 @@ damage, no speed buffs. The only thing that changes is *behaviour*: positioning,
 coordination and target selection. If the mod is working, players should never think
 *"the mobs got buffed"* — they should think *"they're learning."*
 
+![Version](https://img.shields.io/badge/Version-2.3.5-blueviolet)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Loader](https://img.shields.io/badge/Fabric-Loader%200.16.5-blue)
@@ -47,7 +48,7 @@ no client installation is required. An optional client component only provides a
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) **0.16.5+** and Java **21** on your server.
-2. Drop [Fabric API](https://modrinth.com/mod/fabric-api) and `smart-mob-evolution-x.y.z.jar`
+2. Drop [Fabric API](https://modrinth.com/mod/fabric-api) and `smart-mob-evolution-2.3.5.jar`
    into the server's `mods/` folder.
 3. Start the server. A config file is generated at `config/smart-mob-evolution.json`.
 

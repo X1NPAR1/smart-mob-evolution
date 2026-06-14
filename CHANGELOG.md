@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.5] - 2026-06-14
+
+### Changed
+- Version bump to 2.3.5. Consolidated release containing the full feature set: six evolved
+  goals, mob coordination, threat assessment, dedicated observers, complete Evolution Index
+  model, public API, mob-state data attachments, evolved pathfinding, profiling tools and the
+  opt-in client debug overlay.
+
 ## [1.0.0] - 2026-06-14
 
 ### Added
@@ -40,4 +48,5 @@ All notable changes to this project are documented here. The format is based on
 - Fail-safe config loader (`config/smart-mob-evolution.json`) that falls back to defaults.
 - Unit test suite for the evolution index, pattern detector, scorer and fairness validator.
 
+[2.3.5]: https://github.com/X1NPAR1/smart-mob-evolution/releases/tag/v2.3.5
 [1.0.0]: https://github.com/X1NPAR1/smart-mob-evolution/releases/tag/v1.0.0
