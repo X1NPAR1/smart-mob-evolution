@@ -26,16 +26,23 @@ no client installation is required. An optional client component only provides a
 
 ## Key features
 
-- **Behavioural-only adaptation** — flanking, cover-seeking, coordinated pressure, base siege
-  awareness and sleep-timing pressure, never raw stat buffs.
+- **Behavioural-only adaptation** — flanking, cover-seeking, coordinated role-based group
+  attacks, base-siege awareness, sleep-timing pressure and melee strafing, never raw stat buffs.
+- **Mob coordination** — nearby mobs targeting the same player form capped groups and split
+  into striker / distractor / flanker / reserve roles.
 - **Dual-layer evolution** — a slow world-wide "intelligence floor" plus fast, targeted
   per-player adaptation, blended 40 / 60.
+- **Fair pressure distribution** — a threat assessor and co-op tracker keep mobs from piling on
+  isolated or already-pressured players.
 - **Fairness Doctrine** — hard caps per difficulty, decay over time, and a guaranteed counter
   for every adaptation.
-- **Performance-first** — all heavy analysis runs on a dedicated off-tick thread; a tick-budget
-  guard trips an emergency throttle before SME work can ever cost the server its TPS.
+- **Performance-first** — all heavy analysis runs on a dedicated off-tick thread; sampled
+  observers and a spatial cache self-gate their cadence; a tick-budget guard trips an emergency
+  throttle before SME work can ever cost the server its TPS.
 - **Robust persistence** — evolution state survives entity death, chunk unloads and restarts,
   with versioned NBT and automatic schema migration.
+- **Optional debug overlay** — operators can toggle an on-screen readout of EI, stage, active
+  adaptations and tick cost, streamed via a tiny server→client packet.
 
 ## Installation
 
@@ -67,7 +74,8 @@ emergency-throttle guard. All analysis runs off the main thread; the server tick
 |---------|-------------|
 | `/sme status` | World Evolution Index and stage |
 | `/sme perf` | Tick cost, throttle state, dropped events |
-| `/sme player <name>` | A player's evolution profile |
+| `/sme overlay` | Toggle the debug overlay for yourself (needs client component) |
+| `/sme player <name>` | A player's evolution profile (incl. group/isolation) |
 | `/sme player <name> reset` | Reset one player's data |
 | `/sme global reset` | Reset world evolution state |
 

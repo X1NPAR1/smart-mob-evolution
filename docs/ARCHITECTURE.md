@@ -50,7 +50,16 @@ mobs use the last-known (stale but safe) weights.
 - **`WeightedScorer` / `PatternDetector` / `EvolutionIndexCalculator`** — pure, Minecraft-free,
   unit-tested decision logic.
 - **`GoalWeightProvider`** — read-heavy, single-writer weight store.
-- **`ai.goals.*`** — evolved `Goal` subclasses, each weight-gated and fail-safe.
+- **`ai.goals.*`** — six evolved `Goal` subclasses, each weight-gated and fail-safe.
+- **`ai.coordination.*`** — `MobCoordinationService`, `CoordinationGroup` (weak-ref members),
+  `RoleAssigner`; forms capped groups per target player and assigns complementary roles. Runs on
+  the server thread on a staggered cadence.
+- **`analytics.ThreatAssessor` + `ThreatScore`** — per-player threat scoring (pure core is unit
+  tested) for fair pressure distribution; does not override vanilla target selection.
+- **`observer.*`** — combat/sleep event observers (lazy-resolving registrars) plus sampled
+  movement/inventory/base-structure/co-op observers ticked on self-gating cadences.
+- **`performance.SpatialCache`** — chunk-resolution hostile-density index, refreshed staggered.
+- **`network.*` + `debug.DebugOverlayService` + client `DebugOverlayHud`** — opt-in S2C overlay.
 - **`persistence.*` + `data.codec.*` + `data.migration.*`** — versioned NBT persistence.
 - **`performance.TickBudgetManager`** — emergency-throttle guard.
 
