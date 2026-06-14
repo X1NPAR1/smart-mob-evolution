@@ -1,6 +1,8 @@
 package com.smartmobevolution.ai.goals;
 
 import com.smartmobevolution.SMEServices;
+import com.smartmobevolution.ai.MobState;
+import com.smartmobevolution.data.attachments.MobDataAttachment;
 import com.smartmobevolution.util.GoalType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -47,11 +49,20 @@ public abstract class SMEGoal extends net.minecraft.entity.ai.goal.Goal {
                 return false;
             }
             currentWeight = services.goalWeightProvider().getWeight(target, goalType);
-            return currentWeight >= ACTIVATION_THRESHOLD && checkSpecificConditions();
+            boolean active = currentWeight >= ACTIVATION_THRESHOLD && checkSpecificConditions();
+            // Reflect intent in the mob's state machine: OBSERVING when targeted but inactive,
+            // otherwise the goal's active state once it starts.
+            MobDataAttachment.setState(mob, active ? activeState() : MobState.OBSERVING);
+            return active;
         } catch (RuntimeException e) {
             // Fail-safe: never let evolved goals crash mob AI.
             return false;
         }
+    }
+
+    /** The state this goal represents while running; overridable per goal. */
+    protected MobState activeState() {
+        return MobState.ENGAGED;
     }
 
     @Override

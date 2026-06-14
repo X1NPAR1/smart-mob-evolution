@@ -36,6 +36,11 @@ public final class CoordinatedAttackGoal extends SMEGoal {
     }
 
     @Override
+    protected com.smartmobevolution.ai.MobState activeState() {
+        return com.smartmobevolution.ai.MobState.COORDINATING;
+    }
+
+    @Override
     protected boolean checkSpecificConditions() {
         MobCoordinationService coordination = coordinationService();
         if (coordination == null) {

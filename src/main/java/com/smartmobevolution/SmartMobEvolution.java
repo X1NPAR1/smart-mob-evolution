@@ -32,6 +32,7 @@ public final class SmartMobEvolution implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        com.smartmobevolution.data.attachments.SMEAttachments.register();
         com.smartmobevolution.network.SMEPackets.registerPayloads();
         registerLifecycle();
         registerObservers();
